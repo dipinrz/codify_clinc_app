@@ -26,8 +26,21 @@ function addDays(base: Date, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+async function connectWithRetry(retries = 5, delayMs = 3000) {
+  for (let i = 1; i <= retries; i++) {
+    try {
+      await AppDataSource.initialize();
+      return;
+    } catch (err) {
+      if (i === retries) throw err;
+      console.log(`⏳  DB connect attempt ${i}/${retries} failed, retrying in ${delayMs / 1000}s…`);
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+}
+
 async function run() {
-  await AppDataSource.initialize();
+  await connectWithRetry();
   const em = AppDataSource.manager;
 
   // ── clear existing data (order matters for FK constraints) ──────────────────

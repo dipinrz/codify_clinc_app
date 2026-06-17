@@ -1,6 +1,6 @@
 // ─── API client ───────────────────────────────────────────────────────────────
 
-const BASE = '/api/v1';
+const BASE = (import.meta.env.VITE_API_URL ?? '') + '/api/v1';
 
 let _token: string | null = localStorage.getItem('access_token');
 let _refresh: string | null = localStorage.getItem('refresh_token');
